@@ -12,7 +12,8 @@ import { todayISO } from "@/lib/storage";
 import { CATEGORY_META, type Entry } from "@/lib/types";
 
 const WEEKS = 26;
-const CELL = 13;
+// Sized so half a year of columns fits the sidebar without horizontal scroll.
+const CELL = 11;
 const GAP = 3;
 
 const POSITIVE_FILL = [
@@ -148,7 +149,7 @@ function DayLabels() {
   const rows = ["Mon", "", "Wed", "", "Fri", "", ""];
   return (
     <div
-      className="flex flex-col pt-[18px]"
+      className="flex flex-col pt-4.5"
       style={{ gap: GAP }}
       aria-hidden
     >
@@ -174,7 +175,7 @@ function MonthLabels({
 }) {
   return (
     <div
-      className="relative mb-1 h-[14px]"
+      className="relative mb-1 h-3.5"
       style={{ width: weekCount * (CELL + GAP) - GAP }}
       aria-hidden
     >
@@ -210,18 +211,18 @@ function Legend() {
           className="rounded-[3px]"
           style={{ width: 10, height: 10, background: NEGATIVE_FILL[3] }}
         />
-        <span>net negative</span>
+        <span>negative</span>
       </div>
       <div className="flex items-center gap-1.5">
         <span
           className="rounded-[3px]"
           style={{ width: 10, height: 10, background: "hsl(230 15% 32%)" }}
         />
-        <span>logged, no change</span>
+        <span>no change</span>
       </div>
       <div className="flex items-center gap-1.5">
         <span className="rounded-[3px] bg-surface-2/60" style={{ width: 10, height: 10 }} />
-        <span>no entry</span>
+        <span>not logged</span>
       </div>
     </div>
   );

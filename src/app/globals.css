@@ -49,3 +49,33 @@ body {
 .rise {
   animation: rise 0.28s ease-out both;
 }
+
+/*
+ * Always-visible scrollbar. macOS hides overlay scrollbars until you scroll,
+ * which makes a bounded panel look like it just got cut off — this keeps the
+ * track visible so the panel reads as scrollable.
+ */
+.scroll-visible {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.scroll-visible::-webkit-scrollbar {
+  width: 10px;
+}
+
+.scroll-visible::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-visible::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.scroll-visible::-webkit-scrollbar-thumb:hover {
+  background-color: var(--muted);
+  background-clip: content-box;
+}
