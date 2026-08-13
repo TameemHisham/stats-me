@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local database (contains personal journal entries — never commit)
+/data
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# keep the placeholder env template
+!.env.local.example
