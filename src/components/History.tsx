@@ -17,7 +17,7 @@ export function History({ entries, onDelete }: Props) {
   }
 
   return (
-    <ol className="space-y-3">
+    <ol className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
       {entries.map((entry) => (
         <li
           key={entry.id}

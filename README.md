@@ -1,78 +1,98 @@
 # Stat Sheet
 
-Write down what you did today in plain language. Claude reads it and moves six
-stats — Consistency, Intelligence, Fitness, Religion, Wellbeing, Wealth — which
-roll up into a single OVR rating.
+A habit tracker with no checkboxes. You write a sentence or two about your day
+in plain language — "ran 5k, three hours on the project, skipped reading" — and
+Claude reads it, works out which parts of your life it touched, and moves the
+numbers.
 
-Rest is not failure. A deliberate day off scores zero, not negative. Only
-admitted self-sabotage costs points.
+Six stats, fixed forever:
 
-## Setup
+| | | |
+|---|---|---|
+| **Consistency** | showing up, follow-through, resisting distraction |
+| **Intelligence** | learning, problem-solving, research |
+| **Fitness** | physical activity, exercise, health |
+| **Religion** | prayer, reflection, practice |
+| **Wellbeing** | rest, social time, creativity, cooking, sleep |
+| **Wealth** | saving, investing, financial reading |
+
+They roll up into one **OVR** rating, and a GitHub-style activity heatmap shows
+the rhythm the stat bars can't — which weeks you actually showed up.
+
+**Rest is not failure.** A deliberate day off scores zero, never negative. Only
+admitted self-sabotage — "no excuse, I was just lazy" — costs you points. The
+difference is intent, and the model is told to read for it and to default to
+zero when it can't tell.
+
+## Getting it running
 
 ```bash
 npm install
-cp .env.local.example .env.local   # add your Anthropic API key
+cp .env.local.example .env.local   # paste your Anthropic API key
 npm run dev
 ```
 
-The SQLite database is created automatically at `data/habits.db` on first
-request. It is gitignored — it contains your journal entries.
+Open <http://localhost:3000>. That's it — the SQLite database creates itself at
+`data/habits.db` on the first request. Both `data/` and `.env.local` are
+gitignored, so your journal and your key stay on your machine.
 
 | Variable | Required | Notes |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | yes | Server-side only. Never prefix with `NEXT_PUBLIC_`. |
+| `ANTHROPIC_API_KEY` | yes | Read server-side only, never sent to the browser. |
 | `DATABASE_PATH` | no | Defaults to `./data/habits.db`. |
 
-## How scoring works
+## How a day gets scored
 
-`src/lib/prompt.ts` holds the system prompt and the JSON schema the model is
-constrained to. Because scoring uses [structured outputs], the response is
-guaranteed to parse — there is no fence-stripping or repair logic. The `points`
-field is an enum of `-3…-1, 1…5`, so the ±cap and the omit-zero rule are
-enforced by the API rather than by application code.
+Your entry goes to Claude with a rubric, and each affected category comes back
+with a point change and a one-line reason. Categories you didn't touch are
+simply left out.
 
-The model is `claude-haiku-4-5`. If the rest-vs-laziness judgment starts coming
-out wrong, change `MODEL` in `src/lib/score.ts` to `claude-sonnet-5`.
+| Points | Meaning |
+|---|---|
+| **+1** | light or casual — under 30 minutes |
+| **+2** | moderate — 30 min to 1.5 hours |
+| **+3** | solid — 1.5 to 3 focused hours |
+| **+4** | strong — 3+ hours, high quality |
+| **+5** | exceptional — rare, standout days only |
+| **0** | not mentioned, or deliberate rest |
+| **−1** | mild slip — procrastinated, low-effort excuse |
+| **−2** | clear avoidance — admitted laziness |
+| **−3** | a repeated pattern you named yourself |
 
-[structured outputs]: https://platform.claude.com/docs/en/build-with-claude/structured-outputs
+One activity can move several stats at once: three hours on a coding project is
+Consistency **+3** and Intelligence **+2**. A single entry can never move one
+category by more than +5 or −3.
 
-## The leveling curve
+Every entry also comes back with a one-sentence comment about that specific day
+— what it noticed, not generic encouragement.
 
-Points accumulate per category and map to a 0–100 stat through a deliberately
+## Levelling
+
+Points accumulate per category and map onto a 0–100 stat through a deliberately
 non-linear curve:
 
-| Stat range | Points to climb it |
-|---|---|
-| 0 → 50 | 100 |
-| 50 → 80 | 300 |
-| 80 → 100 | 600 |
+| Stat range | Points to climb it | Running total |
+|---|---|---|
+| 0 → 50 | 100 | 100 |
+| 50 → 80 | 300 | 400 |
+| 80 → 100 | 600 | 1000 |
 
-Fast early, grindy late. OVR is the geometric mean of all six stats with a floor
-of 1, so one neglected category drags the whole rating down instead of being
-averaged away — five stats at 50 with one at 0 gives an OVR of 26, not 42.
+The first fifty points are cheap and the last twenty are brutal — early progress
+feels fast, and staying at the top costs real effort.
 
-## Storage
+**OVR is the geometric mean of all six stats**, not the average. That choice is
+the whole design: an average lets you paper over a dead category with a strong
+one, a geometric mean won't. Five stats at 50 with one at 0 gives you an OVR of
+**26**, not 42. You can't out-train a life you're neglecting elsewhere.
 
-Entries are the single source of truth; totals are recomputed from them on every
-render, so there is no derived state to keep in sync.
+## The activity heatmap
 
-`src/lib/store/index.ts` defines an `EntryStore` interface with a local SQLite
-implementation behind it. To move to hosted storage (Turso/libSQL, Postgres),
-write one new implementation and change the export — no route or UI changes.
+One square per day, coloured by that day's net points.
 
-## Deploying
+- **Green**, brighter the more you earned
+- **Red** for a net-negative day — visible rather than blank, because a graph
+  that hides the bad days is lying to you
+- **Grey** for a day you logged that moved nothing
+- **Faint** for a day you never logged at all
 
-Read this before putting it on the internet.
-
-- **Plain SQLite does not survive serverless.** On Vercel and similar platforms
-  the filesystem is ephemeral and not shared across instances, so `data/habits.db`
-  is silently wiped between deploys. Swap the store for Turso/libSQL or Postgres
-  first.
-- **There is no authentication.** Anyone who can reach `POST /api/entries` can
-  spend your API credits and write to your journal, and anyone who can reach
-  `GET /api/entries` can read it. The built-in rate limiter is in-process only —
-  it resets on restart and does not coordinate across instances, so it is a
-  guard against runaway loops, not an access control. Put real auth in front of
-  the API before exposing it.
-- **Never commit `data/` or `.env.local`.** Both are gitignored; keep them that
-  way.
+Hover any square for that day's comment and point breakdown.

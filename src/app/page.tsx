@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { EntryForm } from "@/components/EntryForm";
 import { History } from "@/components/History";
 import { PlayerCard } from "@/components/PlayerCard";
@@ -101,6 +102,10 @@ export default function Home() {
             >
               {latestComment}
             </p>
+          )}
+
+          {!loading && entries.length > 0 && (
+            <ActivityHeatmap entries={entries} />
           )}
 
           <section>
