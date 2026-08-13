@@ -8,7 +8,13 @@ import { PlayerCard } from "@/components/PlayerCard";
 import { computeOvr, statsFromTotals, totalsFromEntries } from "@/lib/stats";
 import type { Entry, Totals } from "@/lib/types";
 
-export function Dashboard({ initialEntries }: { initialEntries: Entry[] }) {
+export function Dashboard({
+  initialEntries,
+  todayIso,
+}: {
+  initialEntries: Entry[];
+  todayIso: string;
+}) {
   // Seeded from the server render, then kept in sync locally on each mutation —
   // no fetch-on-mount, so there is no empty flash before the first paint.
   const [entries, setEntries] = useState<Entry[]>(initialEntries);
@@ -77,7 +83,12 @@ export function Dashboard({ initialEntries }: { initialEntries: Entry[] }) {
       <div className="grid gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_450px]">
         <div className="flex flex-col gap-5 lg:min-h-0">
           <div className="shrink-0">
-            <EntryForm onSubmit={handleSubmit} pending={pending} error={error} />
+            <EntryForm
+              onSubmit={handleSubmit}
+              pending={pending}
+              error={error}
+              todayIso={todayIso}
+            />
           </div>
 
           {latestComment && (
@@ -106,7 +117,9 @@ export function Dashboard({ initialEntries }: { initialEntries: Entry[] }) {
             entryCount={entries.length}
           />
 
-          {entries.length > 0 && <ActivityHeatmap entries={entries} />}
+          {entries.length > 0 && (
+            <ActivityHeatmap entries={entries} todayIso={todayIso} />
+          )}
         </div>
       </div>
     </main>

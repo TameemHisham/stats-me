@@ -8,7 +8,6 @@ import {
   type Cell,
   type DaySummary,
 } from "@/lib/heatmap";
-import { todayISO } from "@/lib/storage";
 import { CATEGORY_META, type Entry } from "@/lib/types";
 
 const WEEKS = 26;
@@ -34,11 +33,17 @@ const NEGATIVE_FILL = [
 
 type Hover = { day: DaySummary; x: number; y: number } | null;
 
-export function ActivityHeatmap({ entries }: { entries: Entry[] }) {
+export function ActivityHeatmap({
+  entries,
+  todayIso,
+}: {
+  entries: Entry[];
+  todayIso: string;
+}) {
   const [hover, setHover] = useState<Hover>(null);
   const calendar = useMemo(
-    () => buildCalendar(entries, todayISO(), WEEKS),
-    [entries],
+    () => buildCalendar(entries, todayIso, WEEKS),
+    [entries, todayIso],
   );
 
   return (

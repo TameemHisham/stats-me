@@ -28,6 +28,9 @@ const MONTHS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
+// Indexed by Date#getDay(), which is Sunday-first.
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 /** Parses YYYY-MM-DD as a *local* date — `new Date(str)` would treat it as UTC. */
 export function parseISO(iso: string): Date {
   const [year, month, day] = iso.split("-").map(Number);
@@ -147,11 +150,13 @@ export function cellLevel(day: DaySummary): {
   return { tone: "positive", level: 1 };
 }
 
+/**
+ * Formatted without `toLocaleDateString`, deliberately. Locale formatting
+ * resolves against the server's locale during SSR and the browser's on
+ * hydration ("Feb 16, 2026" vs "16 Feb 2026"), which React reports as a
+ * hydration mismatch. Fixed tables render identically on both sides.
+ */
 export function formatDayLabel(iso: string): string {
-  return parseISO(iso).toLocaleDateString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  const date = parseISO(iso);
+  return `${WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }

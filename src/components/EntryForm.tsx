@@ -1,17 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { todayISO } from "@/lib/storage";
 
 type Props = {
   onSubmit: (text: string, date: string) => Promise<void>;
   pending: boolean;
   error: string | null;
+  /** Resolved on the server so SSR and hydration agree on "today". */
+  todayIso: string;
 };
 
-export function EntryForm({ onSubmit, pending, error }: Props) {
+export function EntryForm({ onSubmit, pending, error, todayIso }: Props) {
   const [text, setText] = useState("");
-  const [date, setDate] = useState(todayISO);
+  const [date, setDate] = useState(todayIso);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -36,7 +37,7 @@ export function EntryForm({ onSubmit, pending, error }: Props) {
           type="date"
           aria-label="Entry date"
           value={date}
-          max={todayISO()}
+          max={todayIso}
           onChange={(e) => setDate(e.target.value)}
           className="rounded-lg border border-border bg-surface-2 px-2.5 py-1.5 font-mono text-xs text-foreground outline-none focus:border-accent"
         />
